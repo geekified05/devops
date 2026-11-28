@@ -1,0 +1,129 @@
+DOCKER COMMANDS AND DOCKER HUB
+
+
+1. VERIFY DOCKER
+
+docker --version
+docker info
+
+
+2. DOWNLOAD AND RUN IMAGE
+
+docker pull nginx:alpine
+docker images
+docker run -d --name web-demo -p 8081:80 nginx:alpine
+docker ps
+
+Browser: http://localhost:8081
+
+
+3. INSPECT CONTAINER
+
+docker logs web-demo
+docker inspect web-demo
+docker exec -it web-demo sh
+
+ls
+ls /usr/share/nginx/html
+exit
+
+
+4. CONTAINER LIFECYCLE
+
+docker stop web-demo
+docker ps
+docker ps -a
+docker start web-demo
+docker restart web-demo
+docker stop web-demo
+docker rm web-demo
+
+Remove image (when no longer needed):
+docker rmi nginx:alpine
+
+
+5. BUILD CUSTOM HTML IMAGE
+
+Files:
+index.html
+Dockerfile
+
+Dockerfile:
+
+FROM nginx:alpine
+COPY index.html /usr/share/nginx/html/index.html
+
+Commands:
+
+docker build -t registration .
+docker run -d --name form-demo -p 8081:80 registration
+docker ps
+
+Browser: http://localhost:8081
+
+
+6. EXECUTION MODES
+
+Normal:
+docker run IMAGE
+
+Interactive:
+docker run -it IMAGE
+
+Detached:
+docker run -d IMAGE
+
+Web application:
+docker run -d -p HOST_PORT:CONTAINER_PORT IMAGE
+
+
+7. DOCKER HUB
+
+docker login
+docker tag registration USERNAME/registration
+docker push USERNAME/registration
+
+Retrieve image:
+
+docker pull USERNAME/registration
+
+Stop the previous container if using the same PC:
+
+docker stop form-demo
+
+docker run -d -p 8081:80 USERNAME/registration
+
+docker logout
+
+
+IMPORTANT OPTIONS
+
+-d       Background execution
+-it      Interactive execution
+-p       Port mapping
+--name   Container name
+-t       Image tag (with docker build)
+-a       All containers (with docker ps)
+--rm     Automatically remove container on exit
+-v       Mount a volume or directory
+
+
+IMPORTANT DIFFERENCES
+
+Image vs Container:
+Packaged application vs instance of an image.
+
+Run vs Start:
+Create new container vs start existing container.
+
+RM vs RMI:
+Remove container vs remove image.
+
+RUN vs CMD (Dockerfile):
+Build-time command vs default runtime command.
+
+EXPOSE vs -p:
+Document container port vs publish port to host.
+
+GitHub vs Docker Hub:
+Source code vs Docker images.

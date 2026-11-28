@@ -1,0 +1,180 @@
+JENKINS AUTOMATIC BUILDS AND CONTINUOUS INTEGRATION
+
+
+1. AUTOMATIC BUILD USING POLL SCM (FREESTYLE)
+
+Source Code Management → Git
+
+Repository URL:
+https://github.com/USERNAME/REPOSITORY.git
+
+Branch Specifier: */main
+
+Build Triggers → Poll SCM
+
+H/2 * * * *
+
+Execute Windows batch command:
+
+git log -1 --oneline
+
+Save → Build Now
+
+Modify the repository and push the changes:
+
+git add .
+git commit -m "Updated file"
+git push
+
+Jenkins checks for changes every two minutes.
+
+
+2. AUTOMATIC BUILD USING POLL SCM (PIPELINE)
+
+pipeline {
+    agent any
+    triggers {
+        pollSCM('H/2 * * * *')
+    }
+    stages {
+        stage('Checkout') {
+            steps {
+                git branch: 'main',
+                    url: 'https://github.com/USERNAME/REPOSITORY.git'
+            }
+        }
+        stage('Verify') {
+            steps {
+                bat 'git log -1 --oneline'
+            }
+        }
+    }
+}
+
+Run once manually, then modify and push the code.
+
+
+3. SIMPLE CI PIPELINE (STAGE DEMONSTRATION)
+
+pipeline {
+    agent any
+    stages {
+        stage('Checkout') {
+            steps {
+                echo 'Checking out code'
+            }
+        }
+        stage('Build') {
+            steps {
+                echo 'Building application'
+            }
+        }
+        stage('Test') {
+            steps {
+                echo 'Testing application'
+            }
+        }
+        stage('Package') {
+            steps {
+                echo 'Packaging application'
+            }
+        }
+    }
+}
+
+
+4. FUNCTIONAL CI PIPELINE
+
+Prerequisite: GitHub repository containing index.html
+with an HTML form.
+
+pipeline {
+    agent any
+    triggers {
+        pollSCM('H/2 * * * *')
+    }
+    stages {
+        stage('Checkout') {
+            steps {
+                git branch: 'main',
+                    url: 'https://github.com/USERNAME/REPOSITORY.git'
+            }
+        }
+        stage('Build') {
+            steps {
+                bat '''
+                    if not exist dist mkdir dist
+                    copy /Y index.html dist\\index.html
+                '''
+            }
+        }
+        stage('Test') {
+            steps {
+                bat 'findstr /I /C:"<form" dist\\index.html'
+            }
+        }
+        stage('Package') {
+            steps {
+                bat 'powershell Compress-Archive dist/index.html site.zip -Force'
+                archiveArtifacts 'site.zip'
+            }
+        }
+    }
+}
+
+
+5. AUTOMATIC BUILD NUMBER AND VERSION (FREESTYLE)
+
+echo %JOB_NAME%
+echo %BUILD_NUMBER%
+echo 1.0.%BUILD_NUMBER%
+
+
+6. AUTOMATIC BUILD NUMBER AND VERSION (PIPELINE)
+
+pipeline {
+    agent any
+    stages {
+        stage('Version') {
+            steps {
+                echo "${env.JOB_NAME}"
+                echo "${env.BUILD_NUMBER}"
+                echo "1.0.${env.BUILD_NUMBER}"
+            }
+        }
+    }
+}
+
+
+7. PIPELINE USING JENKINSFILE
+
+Create a file named Jenkinsfile (without extension).
+Write any suitable Pipeline script inside it.
+
+git add .
+git commit -m "Added Jenkinsfile"
+git push
+
+Jenkins Configuration:
+
+New Item → Pipeline
+
+Definition: Pipeline script from SCM
+SCM: Git
+Repository URL: https://github.com/USERNAME/REPOSITORY.git
+Branch Specifier: */main
+Script Path: Jenkinsfile
+
+Save → Build Now
+
+
+IMPORTANT DIFFERENCES
+
+Build Periodically:
+Runs a build at scheduled intervals.
+cron('H/2 * * * *')
+
+Poll SCM:
+Checks for changes at scheduled intervals.
+Runs a build when changes are detected.
+pollSCM('H/2 * * * *')

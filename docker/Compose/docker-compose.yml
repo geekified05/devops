@@ -1,0 +1,14 @@
+services:
+  random_numbers:
+    build: .
+    image: sconeala/python-compose:1.0
+    container_name: random_numbers
+    command: python random_numbers.py
+
+  guess_number:
+    build: .
+    image: sconeala/python-compose:1.0
+    container_name: guess_number
+    command: python guess_number.py
+    stdin_open: true
+    tty: true

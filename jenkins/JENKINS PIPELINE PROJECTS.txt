@@ -1,0 +1,139 @@
+JENKINS PIPELINE PROJECTS
+
+Common Procedure:
+New Item → Pipeline → Pipeline script
+→ Enter script → Save → Build Now → Console Output
+
+
+1. SIMPLE HELLO WORLD PIPELINE
+
+pipeline {
+    agent any
+    stages {
+        stage('Hello') {
+            steps {
+                echo 'Hello World'
+            }
+        }
+    }
+}
+
+
+2. MULTISTAGE PIPELINE
+
+pipeline {
+    agent any
+    stages {
+        stage('Build') {
+            steps {
+                echo 'Building'
+            }
+        }
+        stage('Test') {
+            steps {
+                echo 'Testing'
+            }
+        }
+        stage('Deploy') {
+            steps {
+                echo 'Deploying'
+            }
+        }
+    }
+}
+
+
+3. GENERATE AND DISPLAY REPORT (REPORTPIPELINE)
+
+pipeline {
+    agent any
+    stages {
+        stage('Generate Report') {
+            steps {
+                writeFile file: 'report.txt', text: 'Hello Jenkins'
+            }
+        }
+        stage('Display Report') {
+            steps {
+                echo readFile('report.txt')
+            }
+        }
+    }
+}
+
+
+4. PARAMETERIZED PIPELINE
+
+pipeline {
+    agent any
+    parameters {
+        string(name: 'NAME', defaultValue: 'Student')
+    }
+    stages {
+        stage('Greet') {
+            steps {
+                echo "Hello ${params.NAME}"
+            }
+        }
+    }
+}
+
+
+5. SCHEDULED PIPELINE
+
+pipeline {
+    agent any
+    triggers {
+        cron('H/5 * * * *')
+    }
+    stages {
+        stage('Time') {
+            steps {
+                bat 'echo %DATE% %TIME%'
+            }
+        }
+    }
+}
+
+Run manually once to register the trigger.
+
+Alternative steps:
+
+echo 'Hello Jenkins'
+echo "${env.WORKSPACE}"
+echo "${env.BUILD_NUMBER}"
+
+
+6. GITHUB-INTEGRATED PIPELINE
+
+pipeline {
+    agent any
+    stages {
+        stage('Checkout') {
+            steps {
+                git branch: 'main',
+                    url: 'https://github.com/USERNAME/REPOSITORY.git'
+            }
+        }
+        stage('Verify') {
+            steps {
+                bat 'git log -1 --oneline'
+            }
+        }
+    }
+}
+
+
+VARIABLE SYNTAX
+
+Freestyle:
+%NAME%
+%WORKSPACE%
+%BUILD_NUMBER%
+%JOB_NAME%
+
+Pipeline:
+${params.NAME}
+${env.WORKSPACE}
+${env.BUILD_NUMBER}
+${env.JOB_NAME}

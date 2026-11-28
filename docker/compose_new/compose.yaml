@@ -1,0 +1,10 @@
+services
+  stats
+    build .
+    command python stats.py
+
+  guess
+    build .
+    command python guess.py
+    stdin_open true
+    tty true

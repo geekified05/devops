@@ -1,0 +1,77 @@
+JENKINS FREESTYLE PROJECTS
+
+Common Procedure:
+New Item → Freestyle Project → Build Steps
+→ Execute Windows batch command
+→ Save → Build Now → Console Output
+
+
+1. HELLO WORLD
+
+echo Hello World
+
+
+2. DISPLAY WORKSPACE PATH
+
+echo %WORKSPACE%
+
+
+3. CREATE, COPY AND DISPLAY A FILE
+
+echo Hello Jenkins > test.txt
+if not exist output mkdir output
+copy /Y test.txt output\test.txt
+type output\test.txt
+
+
+4. PARAMETERIZED BUILD
+
+General → This project is parameterized
+→ Add Parameter → String Parameter
+
+Name: NAME
+Default Value: Student
+
+echo Hello %NAME%
+
+Save → Build with Parameters
+
+Alternative:
+
+Name: CD_CI_TOOL
+Default Value: Jenkins
+
+echo The CD_CI Tool is %CD_CI_TOOL%
+
+
+5. SCHEDULED BUILD
+
+Build Triggers → Build periodically
+
+H/2 * * * *
+
+echo Hello Jenkins
+echo %WORKSPACE%
+
+Cron Expressions:
+* * * * *       Every minute
+H/2 * * * *     Every two minutes
+H/5 * * * *     Every five minutes
+H/15 * * * *    Every fifteen minutes
+H * * * *       Every hour
+0 9 * * *       Every day at 9 AM
+
+
+6. GITHUB-INTEGRATED BUILD
+
+Source Code Management → Git
+
+Repository URL:
+https://github.com/USERNAME/REPOSITORY.git
+
+Branch Specifier: */main
+
+git log -1 --oneline
+dir /b
+
+Save → Build Now
