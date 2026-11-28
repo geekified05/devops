@@ -1,0 +1,50 @@
+# Run in Git Bash. First create an empty GitHub repository named event-registration.
+read -rp "Enter your GitHub username: " GITHUB_USER
+
+# 1A — Create the project and registration form
+mkdir event-registration
+cd event-registration
+git init
+
+# Set the commit identity for this repository
+git config user.name "Srinivas Konala"
+git config user.email "${GITHUB_USER}@users.noreply.github.com"
+
+# Commit the page and push it to GitHub
+git status
+git add index.html
+git commit -m "Add event registration form"
+git branch -M main
+git remote add origin "https://github.com/${GITHUB_USER}/event-registration.git"
+git remote -v
+git push -u origin main
+git log -1 --oneline
+
+# 1B — Create the registration branch and commit its page
+git switch -c registration
+cp index.html registration.html
+git add registration.html
+git commit -m "Add registration page"
+
+# Return to main so the login branch starts from the same original commit
+git switch main
+git switch -c login
+
+
+git add login.html
+git commit -m "Add login page"
+
+# Return to main so it receives both merges
+git switch main
+git merge registration
+git merge login -m "Merge login page into main"
+
+# Push the merged page and both feature branches
+git push origin main
+git push origin registration login
+
+# Verify the files, branches, working tree, and commit history
+ls
+git branch
+git status
+git log --oneline --graph --all --decorate
